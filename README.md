@@ -14,8 +14,10 @@ Four pieces, all plain Markdown:
   walls, the real commands, the gates that exist (and the ones that don't), standing
   behaviours, and the **handback contract** — a fixed block every session ends with.
 - **`BOX.md`** — how the planning chat writes a task for the agent: a number, key or no key,
-  hazards before steps, scope as actions, the negative control, docs by filename, acceptance
-  as observables, stops as steps, commit rules written out.
+  hazards before steps, the platform facts read first, what the human runs at the keyboard
+  first, scope as actions, the negative control, docs by filename, acceptance as
+  observables, stops as steps, commit rules and the signing key written out. A second,
+  shorter shape is for a box that only reads.
 - **`FEEDBACK-LOOP.md`** — how the planning chat reads what comes back, and everything the
   human is never asked to do.
 - **`SHIP-CHECK.md`** — what the agent runs on its own output before the handback is written,
@@ -111,15 +113,24 @@ full version and what the planning chat did with it.
 - **Stops are hard.** "Show the SQL and wait" survives "let it rip." What the rules file says
   stops for review wins over an instruction to commit.
 - **Dependencies wait, and no machine merges them.** A new release is taken once it is seven
-  days old, because most poisoned releases are caught and pulled within days; a fix for a
-  published advisory is the exception.
+  days old, because most poisoned releases are caught and pulled within days. The only
+  exceptions are a fix for a published advisory and the owner's own release, its tag
+  verified as signed by the owner's own key.
 - **Commits and tags are signed with the human's key.** The agent never touches signing
-  configuration; if signing fails, it stops and reports.
+  configuration; if signing fails, it stops and reports. Where a box names the project's
+  key, any other key stops before the push.
 - **Enforce what signing promises.** Signing makes commits verifiable; a branch rule makes
   main refuse anything else. See it refuse an unsigned push before trusting it.
 - **Check the signer, not just the signature.** The optional higher tier: a list of trusted
   keys in the repository, and a check on every push that each commit is signed by one of
   them. It marks a push red and cannot block it.
+- **A check that runs from the repository cannot guard itself.** Before a deploy or release
+  script runs, the human verifies the tag and every commit since the last deployed tag on
+  their own machine, from their own list of keys.
+- **Committed is not applied.** Configuration kept as code that nobody has applied is
+  reported as "committed, not applied; proof owed", and gets a tracked item the same day.
+- **A model of a third party proves the calling code, never the third party.** The vendor's
+  own tool decides, and the handback says which of the two ran.
 - **Self-caught errors are reported, not cleaned away.** The near-miss is information.
 - **A Docs line is a claim to verify, never a receipt.** The planning chat checks on disk.
 - **Prohibitions are actions, not roles.** *"Write nothing under `docs/system/`"* is checkable
@@ -161,6 +172,28 @@ skills/coding-agent-discipline/SKILL.md   the planning chat's side, as a Claude 
 skills/ship-check/SKILL.md    the agent's pre-ship check, as a Claude skill (the canonical short form)
 LICENSE                       CC0 1.0
 ```
+
+## What is new in 1.2.0
+
+Twenty-two changes, after an outside review and more use.
+
+- **The box** gains four lines: Reads first, Keyboard first, an optional numbered Decisions
+  list, and Signing key. It gains a second shape for a box that only reads, and rules for
+  one box at a time in a repository, a credential's new scope, a scan list of private
+  words, and committing another box's prepared work.
+- **The handback** gains a fourth Deploy state, "committed, not applied; proof owed", and
+  two to five plain sentences above the block.
+- **The template** says which standing behaviours the others lean on and that all are meant
+  to be kept, no longer sends the agent to a file it will not have, and adds three rules: a
+  model of a third party proves only the calling code, a gate is never run a third time,
+  and the owner's own signed release may skip the dependency wait.
+- **The ship check** says more about steps run at the keyboard (hidden reads, helpers,
+  rotating a credential), about a gate that must fetch a third party's file, and about
+  publishing a repository whose history was cleaned.
+- **Adoption** gains release settings and the outside check under Repository settings.
+
+To update a repo that already adopted an earlier version, run the box in
+[`ADOPT.md`](ADOPT.md) under "Updating a repo that already adopted it".
 
 ## License
 

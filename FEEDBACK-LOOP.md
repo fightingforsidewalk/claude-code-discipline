@@ -18,7 +18,10 @@ not as a code review. Three questions, in order:
    A handback whose Surprises say "none" on a non-trivial task is read twice.
 3. **What did the handback claim that has not been verified?** A Docs line is a claim to
    verify on disk, never a receipt. A "pushed" is verified against the remote. "Verified at
-   the handler layer" is not "verified at the database."
+   the handler layer" is not "verified at the database." A Deploy line that reads
+   "committed, not applied; proof owed" is a claim with its proof still to come: it gets a
+   tracked item the same day, raised under **Needs you** for the human to mint. Config kept
+   as code can sit unapplied, and the next apply then carries changes nobody proved.
 
 Then: one line of acknowledgement, and either the next box or "nothing owed."
 
@@ -26,7 +29,8 @@ Then: one line of acknowledgement, and either the next box or "nothing owed."
 
 - **A self-caught error reported honestly is a good handback.** Bank it; do not punish it.
 - **A deviation without an argument** is sent back for the argument, not the reversal —
-  the agent may have been right.
+  the agent may have been right. Where the box numbered its decisions, the handback names
+  the one departed from.
 - **A claimed edit that did not land** (a Docs line naming a file that is unchanged on disk)
   is the most important catch in this loop. It is the record standing in for the change.
   Verify every such line; never bank it from the handback text.
@@ -38,7 +42,9 @@ Then: one line of acknowledgement, and either the next box or "nothing owed."
 ## Length
 
 A box is as long as the shape in `BOX.md` needs and no longer; three lines is a long
-Context. A handback is as long as its Surprises need and no longer.
+Context, and a numbered Decisions list, where a box has one, sits apart from that limit. A
+handback is as long as its Surprises need and no longer, under two to five plain sentences
+a person can act on without reading the block.
 The planning chat's acknowledgement is one to three lines. The full reasoning behind any of
 it lives in one place — the project's docs — and everything else points there. Cutting length
 never cuts an ask: if the human must do, decide, or look at something, it is the last thing

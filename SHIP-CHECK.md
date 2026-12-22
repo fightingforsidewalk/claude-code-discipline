@@ -173,6 +173,11 @@ believed, never evidence of what is true.
   useless.
 - If a second reviewer is available — another chat, a linter, a scanner — say so and invite
   it.
+- **History cleaned before a repository goes public is not published by a force-push.** The
+  human deletes the repository and recreates it from the cleaned clone with one ordinary
+  push. A force-push leaves the replaced commits served by their hash and printed in the
+  Actions and activity records. Better still: keep names and secrets out before the first
+  push.
 
 ---
 
@@ -200,13 +205,28 @@ here and not in the skill. Take the ones that apply and say which do not.
 - **Deploy output names no machine.** A deploy script's printed plan shows the repository's
   and the home folder's paths as placeholders.
 - **Tests cannot reach the network.** Tests run where no host but the loopback address can be
-  reached, and a test proves it.
+  reached, and a test proves it. A gate that must fetch a third party's file is the stated
+  exception, and it fetches the file once a run. An error status or an unreadable body is a
+  skip the gate states in its output and the CI run shows as a warning, because a third
+  party's outage says nothing about the change; the claim is then "skipped", never "passed".
+  A file the caller names that cannot be read is an error.
 - **Material that must never be committed is refused, not remembered.** Where a tool produces
   files that must stay out of the history, a guard run by the gate and as a pre-commit hook
   refuses them by name and by content.
 - **At the keyboard.** When the human runs a step by hand, each credential is read hidden into
   a variable, its length printed against the expected one, and unset at the end. No step
-  carries a placeholder to edit. A plan is read before an apply.
+  carries a placeholder to edit. A plan is read before an apply. Hidden reads sit in a block
+  of their own that holds every read the step needs, so no prompt opens partway through a
+  paste and takes the next command as its answer. A value a later command needs is picked
+  from earlier output by the step itself, never retyped. A long step runs under the
+  machine's keep-awake, so sleep does not cut it off partway.
+- **A helper is named as a helper.** A function or alias a step defines is introduced as
+  one: what it does, and that it lasts only in that window. It is never written as a system
+  command, or the human looks for it in the next window and does not find it.
+- **Rotating a credential one person holds.** In this order: make the new one, store it,
+  prove it by use, prove its limits by a request that must be refused, revoke the old one,
+  prove the old one is refused. Revoking first leaves nothing that works if the new one
+  fails, and a limit nobody has seen refuse is a limit nobody has proven.
 - **Keeping an agent in its lane.** For a single operator, the effort goes into plain
   instructions and an environment without credentials: the rules file says what may be read
   and touched, every task repeats the limits that matter, and every run reports what it read

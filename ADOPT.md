@@ -88,6 +88,36 @@ The limits, stated plainly:
 
 Once release tags cannot be moved, a mistaken tag means a new version, never a moved one.
 
+### Releases
+
+- **Release immutability is on from day one**, on private repositories too, where it may be
+  the only protection for a tag that the plan gives.
+- **A release with files is drafted, filled, read back, then published.** Once published,
+  its files and its tag cannot be changed.
+- **A wrong release takes the next version**, never a reused number.
+- **An immutable release can be deleted, but its tag name is spent for good.** A history
+  scrub over released commits therefore releases again under new numbers.
+
+### The outside check
+
+A check that runs from the repository cannot guard itself: whoever can change the code can
+change the check. So before any deploy or release script runs, the human verifies, on their
+own machine and from their own list of keys kept outside the repository, the tag's
+signature and that every commit since the last deployed tag is signed by a trusted key:
+
+```
+git fetch --tags
+git -c gpg.ssh.allowedSignersFile=<your own list> tag -v <new-tag>
+git -c gpg.ssh.allowedSignersFile=<your own list> log --format='%G? %h %s' <last-deployed-tag>..<new-tag>
+```
+
+The tag must verify, and every line of the log must begin with `G`. Anything else, or an
+empty log where commits were expected, and nothing is deployed: it fails closed, because
+the point is to refuse what cannot be checked. Pair it with
+[`examples/signers.yml`](examples/signers.yml), under the optional higher tier below: the
+workflow marks a push red within minutes, and this check is the one that an edit to the
+repository cannot switch off.
+
 ## Dependency updates
 
 The template's dependency rule has two halves: a new release waits seven days, and no machine
@@ -108,10 +138,13 @@ updates:
 ```
 
 The cooldown holds back version updates only. Security updates, which are the fixes for
-published advisories, are not held back, and that is the exception the rule makes. Leave
-automatic merging off: the pull request is read and applied by a task, in a box, like any
-other change. A compiler or toolchain pinned where the updater does not look is held to the
-same seven days, counted by hand from its release date.
+published advisories, are not held back, and that is the first exception the rule makes. The
+second is your own release: the wait may be skipped only for a release by the repository's
+own owner whose tag verifies as signed by the owner's own key. The wait guards against a
+stranger's release, and that one is not a stranger's. Anyone else's release keeps the
+seven days, signed or not. Leave automatic merging off: the pull request is read and applied
+by a task, in a box, like any other change. A compiler or toolchain pinned where the updater
+does not look is held to the same seven days, counted by hand from its release date.
 
 ### The optional higher tier
 
@@ -174,7 +207,10 @@ Hazards:    Exposure and security: CLAUDE.md and the commit message are read by 
              who can read this repo. Nothing from the package's clone path, this machine or
              any other project goes into either.
             Stop gates: the STOP after step 5; a commit that is unsigned where this repo
-             signs, or whose author is not the no-reply address, stops before the push.
+             signs, signed by any key but the one the Signing key line names, or whose
+             author is not the no-reply address, stops before the push.
+Reads first: none — the design relies on no platform behaviour
+Keyboard first: none
 Context:    The package is at <local clone path> (git pull there first). If it is not on
             this machine, read https://github.com/fightingforsidewalk/claude-code-discipline
             instead. You may read the package; never write to it. Read only the package and
@@ -203,6 +239,10 @@ Steps:      1. confirm the Repo line; pull the package; note its commit hash
 Docs:       CLAUDE.md is the doc
 Commit:     one coherent commit after the approval, pushed; a second only if CI forces a
             fix; never a force-push; no-reply author, and signed where this repo signs
+Signing key: where this repo signs, signed means signed by its own key.
+            `git log -1 --format='%G? %GK'` prints G and the fingerprint that
+            `ssh-keygen -lf <this repo's public key file>` prints. Read only that public
+            file. Any other key, or none, stops before the push.
 Acceptance: - hash on the remote; git status --porcelain clean
             - the commit message names the package commit used
             - handback in the shape the updated CLAUDE.md specifies, Task line opening with

@@ -60,3 +60,18 @@ What the planning chat did with it: banked Surprise 2 as a standing rule (*a zer
 dismissal is not a zero by remediation — a headline number is a claim about a process, and
 each way the process can stop while the number keeps talking is a door to name*), verified
 the register on disk, and wrote "nothing owed." Total reply: four lines.
+
+## The Deploy line when nothing was applied
+
+The handback above pushed a change that deploys itself. A change to configuration kept as
+code can be committed and pushed while the live system stays as it was. This line is an
+illustration, not part of the handback above:
+
+```
+Deploy:        committed, not applied; proof owed. The branch ruleset in infra/ruleset.json
+               is on origin/main; nothing has applied it to the repository's settings.
+               Proof owed at the apply: an unsigned push to a throwaway branch, refused.
+```
+
+The planning chat gives that state a tracked item the same day, so the next apply does not
+carry a change nobody proved.
