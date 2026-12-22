@@ -37,7 +37,8 @@ Then: one line of acknowledgement, and either the next box or "nothing owed."
 
 ## Length
 
-A box is about twenty-five lines. A handback is as long as its Surprises need and no longer.
+A box is as long as the shape in `BOX.md` needs and no longer; three lines is a long
+Context. A handback is as long as its Surprises need and no longer.
 The planning chat's acknowledgement is one to three lines. The full reasoning behind any of
 it lives in one place — the project's docs — and everything else points there. Cutting length
 never cuts an ask: if the human must do, decide, or look at something, it is the last thing

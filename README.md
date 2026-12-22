@@ -3,6 +3,8 @@
 **A working contract between a planning chat, a coding agent, and a human who never has to
 read a diff.**
 
+*For anyone running a coding agent from a separate planning chat.*
+
 *Want it in your own repo? Paste [`ADOPT.md`](ADOPT.md) into a Claude that can see the repo
 and it sets the agent's side up for you.*
 

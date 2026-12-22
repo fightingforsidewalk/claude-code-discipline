@@ -14,8 +14,9 @@ rather than feelings.
 The short form ships as a skill at `skills/ship-check/SKILL.md`; this file is the reasoning
 behind it. Install the skill, or paste its checklist into the repo's `CLAUDE.md` under standing
 behaviours. Either works. What matters is that it runs before the handback, not after the
-human asks. The skill is the canonical list; if the two ever disagree, the skill is right and
-this file is behind.
+human asks. The skill is the canonical list for the numbered sections; if the two ever
+disagree there, the skill is right and this file is behind. The part headed "The checks a
+repository carries" lives only in this file.
 
 ---
 

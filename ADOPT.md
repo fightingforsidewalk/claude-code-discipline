@@ -107,7 +107,8 @@ keeps everything specific to the repo, and stops to show you the diff before com
 
 `CLAUDE.md` carries no version line. Which package commit a repo matches is recorded in the
 commit message that brought it in, where git keeps it honest, rather than in a marker in the
-file that someone can bump without the change behind it.
+file that someone can bump without the change behind it. Record the release tag you follow
+there as well as the commit.
 
 Have the planning chat give the box the next number in the project's sequence; with no
 planning chat, drop the number and run it without one.
