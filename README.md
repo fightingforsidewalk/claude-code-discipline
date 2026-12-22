@@ -115,6 +115,11 @@ full version and what the planning chat did with it.
   published advisory is the exception.
 - **Commits and tags are signed with the human's key.** The agent never touches signing
   configuration; if signing fails, it stops and reports.
+- **Enforce what signing promises.** Signing makes commits verifiable; a branch rule makes
+  main refuse anything else. See it refuse an unsigned push before trusting it.
+- **Check the signer, not just the signature.** The optional higher tier: a list of trusted
+  keys in the repository, and a check on every push that each commit is signed by one of
+  them. It marks a push red and cannot block it.
 - **Self-caught errors are reported, not cleaned away.** The near-miss is information.
 - **A Docs line is a claim to verify, never a receipt.** The planning chat checks on disk.
 - **Prohibitions are actions, not roles.** *"Write nothing under `docs/system/`"* is checkable
@@ -151,6 +156,7 @@ BOX.md                        how to write a task for the agent, with an example
 FEEDBACK-LOOP.md              how to read what comes back; what the human never does
 SHIP-CHECK.md                 the agent's check on its own output before the handback, with the reasoning
 examples/handback-example.md  a real handback and its disposition
+examples/signers.yml          a workflow that checks every commit is signed by a trusted key
 skills/coding-agent-discipline/SKILL.md   the planning chat's side, as a Claude skill
 skills/ship-check/SKILL.md    the agent's pre-ship check, as a Claude skill (the canonical short form)
 LICENSE                       CC0 1.0

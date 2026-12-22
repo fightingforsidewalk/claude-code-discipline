@@ -175,10 +175,17 @@ removes them.
 - **DEPENDENCIES WAIT, AND NO MACHINE MERGES THEM.** A dependency version, the compiler's
   included, is taken only once it is seven days old by its release date, because most poisoned
   releases are caught and pulled within days. A fix for a published advisory is the
-  exception. An automated update pull request is read and applied by a task, never merged by
-  a machine. <Optional, for a repository that holds keys, issues signed records, or ships
-  something other people rely on for their own security: read the source diff of every
-  dependency update before merging, and diff the bill of materials on every change.>
+  exception. An automated update pull request is read and applied by a task, never merged.
+  The task reads the release notes from the current major version to the new one and lists
+  each breaking change with whether it touches this repository. A change to CI configuration
+  stops for review. Then the task proves the update with a run of the thing the change
+  touches: when an action carries the credential a job pushes with, see that job push. The
+  updater closes its own pull request once main has the change. <Optional, for a repository
+  that holds keys, issues signed records, or ships something other people rely on for their
+  own security: read the source diff of every dependency update before merging, and diff the
+  bill of materials on every change.> The package's `ADOPT.md` has the updater's waiting
+  period and, in the same optional tier, a check that every commit is signed by a trusted
+  key.
 - **CODE THAT ATTACKS OTHER CODE IS WRITTEN BLIND.** Where code is written to attack other
   code, a separate session writes it, and that session never sees the code under test or the
   expected results.
@@ -204,7 +211,9 @@ removes them.
   Never a bare "clean". When the claim is that a defect is fixed, the red step comes first:
   reproduce, then fix, then show the refusal.
 - **COMMITS AND TAGS ARE SIGNED WITH THE HUMAN'S KEY.** Never create, change or disable
-  signing configuration. If signing fails, stop and report.
+  signing configuration. If signing fails, stop and report. Signing makes a commit
+  verifiable, and only a branch rule makes main refuse an unsigned one: the settings, and
+  their limits, are under Repository settings in the package's `ADOPT.md`.
 - **CLOSING THE TASK.** One coherent commit, message in the repo's existing style; a second
   only if CI forces a fix; never a force-push. The author is the human's no-reply address and
   the commit is signed; anything else stops before the push. Then push, then **verify the

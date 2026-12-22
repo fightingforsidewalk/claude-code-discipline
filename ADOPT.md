@@ -64,6 +64,30 @@ this prompt). Do the following in order.
 7. END WITH "NEEDS YOU": a numbered list of anything still on me. If nothing, "Needs you: nothing."
 ```
 
+## Repository settings
+
+The template's signing rule makes commits verifiable. A branch rule makes the main branch
+refuse anything else. The rule is set in the repository's settings by the human, never by the
+agent. On GitHub it is a ruleset:
+
+- **On the default branch:** require signed commits, block force pushes, block deletion.
+- **On release tags (`v*`):** block deletion and moving ("Restrict deletions" and "Restrict
+  updates"). Creating new tags stays allowed.
+- **No one exempt, the owner included.** The bypass list stays empty.
+
+Prove it before trusting it. Under a temporary rule of the same kind on a throwaway branch,
+push a signed commit and see it accepted, then push an unsigned one and see it refused. Then
+remove both the rule and the branch.
+
+The limits, stated plainly:
+
+- The platform accepts any signature it can verify, including its own on edits made in its
+  web editor. The rule stops unsigned pushes, not a key you do not trust.
+- On some plans the rule is not enforced on private repositories.
+- A repository where an automation pushes its own unsigned commits cannot require signatures.
+
+Once release tags cannot be moved, a mistaken tag means a new version, never a moved one.
+
 ## Dependency updates
 
 The template's dependency rule has two halves: a new release waits seven days, and no machine
@@ -96,6 +120,32 @@ on for their own security, there are two more steps: read the source diff of eve
 update before merging, and diff the bill of materials on every change. It is optional because
 it is real effort on every update. Take it where it applies, and delete its line from
 `CLAUDE.md` everywhere else.
+
+The same tier has a third step: check the signer, not just the signature. A branch rule that
+requires signatures is satisfied by any verified key. This check asks for a trusted one:
+
+- A list of trusted public keys is kept in the repository.
+- On every push, a check confirms that each commit from a dated starting point is signed by a
+  key on that list as the list stood in the commit's parent, so no commit can vouch for
+  itself by adding its own key. Release tags are checked the same way.
+- The starting point is the first commit that added the list. Commits before it are not
+  checked.
+- It fails closed: a commit or tag it cannot check counts as a failure.
+- The actions it uses are pinned to a full commit hash.
+
+[`examples/signers.yml`](examples/signers.yml) is that check as a GitHub Actions workflow.
+Copy it to `.github/workflows/signers.yml` and keep the list in `.github/allowed_signers`,
+one line per key, with both placeholders replaced by your own:
+
+```
+<signer-email> namespaces="git" ssh-ed25519 <public-key>
+```
+
+Its limits:
+
+- It marks a push red within minutes and cannot block it.
+- It does not defend against someone who can also edit the check. That is what the account's
+  own sign-in protection is for.
 
 ## Updating a repo that already adopted it
 
@@ -148,8 +198,8 @@ Steps:      1. confirm the Repo line; pull the package; note its commit hash
             STOP: show the diff, what was replaced, what was kept as repo-specific, and
             any rule needing a choice. Wait for approval.
             6. commit the files by name with a message naming the package commit, e.g.
-               "Coding sessions: update to claude-code-discipline <hash>"; push; verify the
-               hash on the remote
+               "Coding sessions: update to claude-code-discipline <tag> (<hash>)"; push;
+               verify the hash on the remote
 Docs:       CLAUDE.md is the doc
 Commit:     one coherent commit after the approval, pushed; a second only if CI forces a
             fix; never a force-push; no-reply author, and signed where this repo signs
