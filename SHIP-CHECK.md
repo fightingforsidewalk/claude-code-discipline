@@ -88,7 +88,7 @@ bare word is useless.
 
 - **Secrets.** No keys, tokens, passwords, connection strings, private hostnames. Reference
   secrets by location and rotation path, never by value. Grep for `key`, `token`, `secret`,
-  `password`, `://`.
+  `password`, `://`. A hit is reported as the file and the kind of finding, never the match.
 - **Names**, when the artefact is for others: people, company, products, internal role names,
   local paths. Include the LICENSE holder line — a neutral holder unless attribution was
   asked for.
@@ -145,6 +145,11 @@ race that cannot be forced — **say so, and say what was checked instead.** *"C
 reproduce; the guard refuses the input the advisory describes"* is an honest report. Silence
 about the missing red step is not.
 
+**A change's own tests get the same treatment.** Show that they can fail: revert or break the
+change, name the checks that fail, then restore the file and compare it byte for byte, or run
+the control in a scratch copy. A control with nothing failing has found a hole in the tests.
+Every wait in a test is bounded, so a control fails rather than hangs.
+
 **Scope, so this stays a control and not ceremony.** It applies when the claim is *a defect is
 fixed* or *a guard works* — security, correctness, anything where a passing result is the
 evidence. It does not apply to documentation, copy, formatting, renames, or any change with
@@ -167,6 +172,49 @@ believed, never evidence of what is true.
   useless.
 - If a second reviewer is available — another chat, a linter, a scanner — say so and invite
   it.
+
+---
+
+## The checks a repository carries
+
+The numbered sections above are run by the agent on every change. The checks below are different in
+kind: gates, tests and habits that a repository which builds, serves or deploys something
+sets up once, so that the check on each change has something to run. That is why they are
+here and not in the skill. Take the ones that apply and say which do not.
+
+- **Read the built bytes, not only the source.** A gate reads every file a build produces for
+  the home folder's path, the package managers' home folders, the repository's absolute path,
+  and the user name as a part of a path. It fails closed when there is no output or no file
+  was read, and it prints the file and the kind of finding, never the match.
+- **Compiled artefacts carry no trace of the machine.** Remap the build machine's paths to a
+  fixed neutral name at compile time. Pin the compiler to an exact version. Test that two
+  builds from two folders give the same bytes. A published digest names the environment that
+  built it.
+- **A tool's default is not a decision.** Any setting that decides what leaves the machine is
+  written explicitly in configuration, with a test that fails if it is missing or changed. An
+  update to a tool should not be able to change what is sent.
+- **Supported is not the same as turned on.** Check a capability in three layers: present in
+  the dependency tree, switched on in the build, and observed on the wire or on the deployed
+  host. Only the third proves it.
+- **Deploy output names no machine.** A deploy script's printed plan shows the repository's
+  and the home folder's paths as placeholders.
+- **Tests cannot reach the network.** Tests run where no host but the loopback address can be
+  reached, and a test proves it.
+- **Material that must never be committed is refused, not remembered.** Where a tool produces
+  files that must stay out of the history, a guard run by the gate and as a pre-commit hook
+  refuses them by name and by content.
+- **At the keyboard.** When the human runs a step by hand, each credential is read hidden into
+  a variable, its length printed against the expected one, and unset at the end. No step
+  carries a placeholder to edit. A plan is read before an apply.
+- **Keeping an agent in its lane.** For a single operator, the effort goes into plain
+  instructions and an environment without credentials: the rules file says what may be read
+  and touched, every task repeats the limits that matter, and every run reports what it read
+  outside its lane and why. Planted decoys with an automatic stop suit a larger operation
+  that cannot read every session; there, the stronger signal is a real credential's
+  fingerprint appearing where it should not.
+
+Each of these is a guard, so section 5 applies to it: a gate that reads the built bytes is
+shown failing on a planted path before its clean result counts for anything.
 
 ---
 

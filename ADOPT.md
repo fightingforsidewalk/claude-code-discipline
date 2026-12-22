@@ -19,36 +19,83 @@ The template is the file CLAUDE.md.template in the package I have given you (or 
 this prompt). Do the following in order.
 
 1. READ THIS REPO FIRST. Identify: the build command(s); the test command(s) and the current
-   passing count; whether a linter is actually configured (config file AND dependency AND
-   script — if any is missing, there is no linter and no criterion may ever name one); the
-   deploy targets and what a push to the main branch sets in motion for each; the database
-   and how migrations are generated and applied; any files that count as "core" (an engine,
-   a schema, a payments path) where a change deserves to be called out separately; and any
-   sibling repos on this machine that must be named as off-limits.
+   passing count; the checks exactly as CI runs them; whether a linter is actually configured
+   (config file AND dependency AND script — if any is missing, there is no linter and no
+   criterion may ever name one); the deploy targets and what a push to the main branch sets
+   in motion for each; the database and how migrations are generated and applied; any files
+   that count as "core" (an engine, a schema, a payments path) where a change deserves to be
+   called out separately; what here should stop for review before it is committed
+   (authentication, keys and secrets, deploy and release scripts, CI workflows, migrations,
+   anything that changes what a deploy uploads); how dependency updates arrive, by hand or
+   from an automated updater, and that updater's configuration; whether commits here are
+   signed (read the configuration; never create, change or disable it); and any sibling
+   repos on this machine that must be named as off-limits. Read no credential, and list
+   nothing else on the machine.
 
 2. INSTALL THE SHIP CHECK. Copy skills/ship-check/ from the package into .claude/skills/ in
    this repo, so it loads in every session here. If this repo already has a ship-check skill,
    show me the diff between the two and wait; do not overwrite it.
 
-3. WRITE CLAUDE.md at the repo root from CLAUDE.md.template (create it if absent; if it
+3. IGNORE THE LOCAL SETTINGS FILE. Add .claude/settings.local.json to this repo's .gitignore
+   (create .gitignore if absent) unless a line there already covers it. It is one person's
+   local settings and does not belong in the history. If the file is already tracked, do not
+   remove it: say so under NEEDS YOU.
+
+4. WRITE CLAUDE.md at the repo root from CLAUDE.md.template (create it if absent; if it
    exists, add the sections it lacks and merge the ones it has, removing nothing). Replace
    every <placeholder> with what you found in step 1. Where a placeholder does not apply,
    delete the line rather than leave it vague — a rule that names a check that does not
    exist is worse than no rule. Keep the Standing behaviors and Handback contract sections
    verbatim except for the placeholders.
 
-4. SHOW ME THE DIFF to CLAUDE.md before committing it. List every placeholder you filled and
-   what you filled it with, and every line you deleted as not-applicable. Wait for my approval.
-   Do not commit, push, or run anything else before I approve.
+5. SHOW ME THE DIFF to CLAUDE.md and .gitignore before committing anything. List every
+   placeholder you filled and what you filled it with, and every line you deleted as
+   not-applicable. If commits here are not signed, say so and ask whether the signing rule
+   goes in: setting up signing is mine to do, never yours. If an automated updater merges
+   on its own or has no waiting period, say so; do not edit its configuration. Wait for my
+   approval. Do not commit, push, or run anything else before I approve.
 
-5. AFTER I APPROVE: commit it (message in this repo's existing style — read the last ten commit
-   messages first), push, verify the hash on the remote — and end this session with a
-   handback in exactly the shape the new CLAUDE.md specifies, describing this change. That
-   handback is the proof the contract is installed; if it is missing a line, the installation
-   is not done.
+6. AFTER I APPROVE: commit it (one commit, message in this repo's existing style — read the
+   last ten commit messages first; signed where this repo signs; never a force-push), push,
+   verify the hash on the remote — and end this session with a handback in exactly the shape
+   the new CLAUDE.md specifies, describing this change. That handback is the proof the
+   contract is installed; if it is missing a line, the installation is not done.
 
-6. END WITH "NEEDS YOU": a numbered list of anything still on me. If nothing, "Needs you: nothing."
+7. END WITH "NEEDS YOU": a numbered list of anything still on me. If nothing, "Needs you: nothing."
 ```
+
+## Dependency updates
+
+The template's dependency rule has two halves: a new release waits seven days, and no machine
+merges an update. Where an automated updater opens the pull requests, set the wait in the
+updater's own configuration, so the pull request does not exist until the release is old
+enough. With Dependabot that is the `cooldown` option:
+
+```yaml
+# .github/dependabot.yml
+version: 2
+updates:
+  - package-ecosystem: "npm"    # this repository's ecosystem
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+```
+
+The cooldown holds back version updates only. Security updates, which are the fixes for
+published advisories, are not held back, and that is the exception the rule makes. Leave
+automatic merging off: the pull request is read and applied by a task, in a box, like any
+other change. A compiler or toolchain pinned where the updater does not look is held to the
+same seven days, counted by hand from its release date.
+
+### The optional higher tier
+
+For a repository that holds keys, issues signed records, or ships something other people rely
+on for their own security, there are two more steps: read the source diff of every dependency
+update before merging, and diff the bill of materials on every change. It is optional because
+it is real effort on every update. Take it where it applies, and delete its line from
+`CLAUDE.md` everywhere else.
 
 ## Updating a repo that already adopted it
 
@@ -62,18 +109,32 @@ keeps everything specific to the repo, and stops to show you the diff before com
 commit message that brought it in, where git keeps it honest, rather than in a marker in the
 file that someone can bump without the change behind it.
 
+Have the planning chat give the box the next number in the project's sequence; with no
+planning chat, drop the number and run it without one.
+
 ```
-=== BOX: update CLAUDE.md to the current coding discipline ===
+=== BOX <number>: update CLAUDE.md to the current coding discipline ===
 Repo:       <absolute path of the repo>
+            remote <name> · head origin/<main> after a pull · tree clean. Stop on a mismatch.
 Key:        no key, discipline update
 Goal:       This repo's CLAUDE.md carries the package's current standing behaviours and
             handback contract, with every repo-specific rule kept.
+Hazards:    Exposure and security: CLAUDE.md and the commit message are read by everyone
+             who can read this repo. Nothing from the package's clone path, this machine or
+             any other project goes into either.
+            Stop gates: the STOP after step 5; a commit that is unsigned where this repo
+             signs, or whose author is not the no-reply address, stops before the push.
 Context:    The package is at <local clone path> (git pull there first). If it is not on
             this machine, read https://github.com/fightingforsidewalk/claude-code-discipline
-            instead. Read only the package and this repo.
-Scope IN:   CLAUDE.md; .claude/skills/ship-check/SKILL.md
+            instead. You may read the package; never write to it. Read only the package and
+            this repo.
+Scope IN:   1. CLAUDE.md
+            2. .claude/skills/ship-check/SKILL.md
+            3. .gitignore, only to add .claude/settings.local.json where no line covers it
 Scope OUT:  no other file; no --force
-Steps:      1. confirm the repo root matches Repo; pull the package; note its commit hash
+Tests:      none — a rules file has no test of its own. What stands in is the diff at the
+            STOP, read by the human.
+Steps:      1. confirm the Repo line; pull the package; note its commit hash
             2. find the last commit here whose message names a package commit, if any, and
                diff the package from that commit to now; otherwise compare against the
                whole template
@@ -82,15 +143,19 @@ Steps:      1. confirm the repo root matches Repo; pull the package; note its co
                repo; where this file has its own version of a rule the template changed,
                show both and recommend one
             4. recopy skills/ship-check/SKILL.md into .claude/skills/ship-check/
+            5. add .claude/settings.local.json to .gitignore where no line covers it
             STOP: show the diff, what was replaced, what was kept as repo-specific, and
             any rule needing a choice. Wait for approval.
-            5. commit both files by name with a message naming the package commit, e.g.
+            6. commit the files by name with a message naming the package commit, e.g.
                "Coding sessions: update to claude-code-discipline <hash>"; push; verify the
                hash on the remote
 Docs:       CLAUDE.md is the doc
+Commit:     one coherent commit after the approval, pushed; a second only if CI forces a
+            fix; never a force-push; no-reply author, and signed where this repo signs
 Acceptance: - hash on the remote; git status --porcelain clean
             - the commit message names the package commit used
-            - handback in the shape the updated CLAUDE.md specifies, Surprises numbered
+            - handback in the shape the updated CLAUDE.md specifies, Task line opening with
+              this box's number
 === END BOX ===
 ```
 

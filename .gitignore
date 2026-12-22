@@ -9,3 +9,6 @@ Thumbs.db
 # local artifacts
 *.zip
 *.local.md
+
+# one person's local agent settings
+.claude/settings.local.json

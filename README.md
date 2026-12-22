@@ -11,13 +11,15 @@ Four pieces, all plain Markdown:
 - **`CLAUDE.md.template`** — what the coding agent reads at the start of every session: scope
   walls, the real commands, the gates that exist (and the ones that don't), standing
   behaviours, and the **handback contract** — a fixed block every session ends with.
-- **`BOX.md`** — how the planning chat writes a task for the agent: key or no key, scope as
-  actions, docs by filename, acceptance as observables, stops as steps.
+- **`BOX.md`** — how the planning chat writes a task for the agent: a number, key or no key,
+  hazards before steps, scope as actions, the negative control, docs by filename, acceptance
+  as observables, stops as steps, commit rules written out.
 - **`FEEDBACK-LOOP.md`** — how the planning chat reads what comes back, and everything the
   human is never asked to do.
 - **`SHIP-CHECK.md`** — what the agent runs on its own output before the handback is written,
   so the handback's sentences are reports rather than feelings: reproduce a defect before
-  fixing it, show every guard refusing, name what did not apply.
+  fixing it, show every guard refusing, name what did not apply. It also lists the checks a
+  repository carries on what it builds, serves and deploys.
 
 Plus **`ADOPT.md`**, one prompt that installs the agent's side in any repo, and two Claude
 **skills**: `skills/coding-agent-discipline/` for the planning chat's side, and
@@ -50,25 +52,29 @@ All four of those are the information you actually needed.
 
 The contract here came out of running one agent under a planning chat on a real product.
 Every line is there because something went wrong without it. The centrepiece is the
-**handback** — nine fixed lines, the last of which is **Surprises**, numbered — and the
+**handback** — a fixed block whose last line is **Surprises**, numbered — and the
 rule that makes it work: **flag, don't silently decide.**
 
 ## What a handback looks like
 
 ```
 === HANDBACK → planning chat ===
-Task:          Bump qs per compliance ruling — two dev-chain advisories
+Task:          12. Bump qs per compliance ruling — two dev-chain advisories
 Status:        done
-Files changed: package-lock.json — qs 6.15.3 → 6.16.0. NO package.json changed.
+Files changed: 1. package-lock.json — qs 6.15.3 → 6.16.0. NO package.json changed.
 Build+tests:   typecheck exit 0 · build exit 0 · 134 passed 0 failed · core file in diff? NO
 Git:           779f42c — pushed, verified on origin/main.
 Deploy:        Push fired the frontend auto-deploy; qs is not in the shipped bundle; output unchanged.
-Verified:      Audit layer — the two advisories GONE; the accepted chain still present, byte-identical.
-               NOT reached: nothing rendered. No behavioural check exists here, and I claim none.
+Verified:      1. Audit layer, observed — the two advisories GONE; the accepted chain still
+                  present, byte-identical.
+NOT verified:  1. Nothing rendered. No behavioural check exists here, and I claim none.
 Next:          nothing.
 Surprises:     1. qs lives in ONE workspace, not the three the box allowed for.
                2. The accepted-chain alerts were dismissed DURING this box by someone else —
                   "0 open alerts" now means accepted, not remediated.
+Sensitive changes:
+  package-lock.json | qs 6.15.3 → 6.16.0 | decides which code is installed |
+  full audit; version diff against HEAD | not a guard
 === END HANDBACK ===
 ```
 
@@ -77,11 +83,19 @@ full version and what the planning chat did with it.
 
 ## The rules that carry the weight
 
+- **Weigh the hazards before writing anything.** A box says, before its steps, what the
+  change exposes and what must never enter the repository, and names every stop gate in one
+  place.
 - **Flag, don't silently decide.** Anything the task did not anticipate is numbered under
   Surprises. Silently skipping and silently doing extra are equally wrong.
 - **Prove at the layer that enforces.** "The handler rejects it" is not "the database refuses
   it." Name the layer you reached and claim only that one.
 - **A behavioural check, or "none" with a reason.** "Build succeeded" is never the check.
+- **Say how you know, and what you did not check.** Each claim is observed, read in code or
+  configuration, or inferred, and says which. The handback has a line for what was not
+  verified.
+- **Show that the tests can fail.** Break the change on purpose, name the check that fails,
+  restore. A test that cannot fail proves nothing.
 - **Never name a gate that does not exist.** A criterion naming a linter in a repo with no
   linter closes on nothing, indistinguishably from passing. And a gate that fails *softly* is
   worse than one that is missing — it prints something reassuring on the way past.
@@ -90,12 +104,21 @@ full version and what the planning chat did with it.
   rather than what the config says it should.
 - **Never reproduce a secret.** Not in chat, not in a file, not in a handback. Secrets are named
   by where they live, never by value.
-- **Stops are hard.** "Show the SQL and wait" survives "let it rip."
+- **A finding is counted, never quoted.** A task that looks for a path, a name or a secret
+  reports whether, in which kind of file, and how many times.
+- **Stops are hard.** "Show the SQL and wait" survives "let it rip." What the rules file says
+  stops for review wins over an instruction to commit.
+- **Dependencies wait, and no machine merges them.** A new release is taken once it is seven
+  days old, because most poisoned releases are caught and pulled within days; a fix for a
+  published advisory is the exception.
+- **Commits and tags are signed with the human's key.** The agent never touches signing
+  configuration; if signing fails, it stops and reports.
 - **Self-caught errors are reported, not cleaned away.** The near-miss is information.
 - **A Docs line is a claim to verify, never a receipt.** The planning chat checks on disk.
 - **Prohibitions are actions, not roles.** *"Write nothing under `docs/system/`"* is checkable
   from the agent's seat; *"that belongs to another chat"* is not.
-- **Only the human mints identifiers.** A handback header is not an identifier.
+- **Only the human mints identifiers.** A handback header is not an identifier. A box number
+  comes from the planning chat, and the agent repeats it and never assigns one.
 - **The ask is the last thing trimmed.** Every reply that needs the human ends with a
   numbered *Needs you* list.
 - **Reproduce before you fix.** A green result after the fix cannot tell "the guard works"

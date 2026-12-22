@@ -32,6 +32,8 @@ Then: one line of acknowledgement, and either the next box or "nothing owed."
   Verify every such line; never bank it from the handback text.
 - **A phantom identifier** in a handback header — the agent numbered its own work — is not
   an identifier. Match the work to a row, never the label.
+- **A box number is not one of those.** The planning chat assigns it and the agent only
+  repeats it at the head of the Task line, so the rule above stands: the agent mints nothing.
 
 ## Length
 

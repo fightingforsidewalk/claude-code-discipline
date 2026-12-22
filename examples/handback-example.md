@@ -3,12 +3,15 @@
 This came back from a box that asked for one dependency bump. Note where the value is: the
 task took a minute; the Surprises section is what the planning chat actually needed.
 
+It is set out in the block's current shape. What it reports is unchanged; the lines the
+block has gained since are filled from what the original said.
+
 ```
 === HANDBACK → planning chat ===
-Task:          Bump qs per compliance ruling — two dev-chain advisories, no register entry
+Task:          12. Bump qs per compliance ruling — two dev-chain advisories, no register entry
 Status:        done
-Files changed: package-lock.json — qs 6.15.3 → 6.16.0. NO package.json changed; both parents'
-               carets already allowed it. Other workspaces' lockfiles untouched.
+Files changed: 1. package-lock.json — qs 6.15.3 → 6.16.0. NO package.json changed; both
+                  parents' carets already allowed it. Other workspaces' lockfiles untouched.
 Build+tests:   typecheck CLEAN at root (exit 0). Build at root EXIT=0 — 134 files · 134 passed ·
                0 failed. Core file in diff? NO — lockfile only. Tests NOT run in the api
                workspace; it was not touched at all.
@@ -16,16 +19,16 @@ Git:           779f42c — pushed, verified on origin/main.
 Deploy:        The push fired the frontend auto-deploy as any push to main does, but the diff
                is a dev-scoped lockfile entry: qs is not in the shipped bundle, and the built
                output is unchanged. Other workspaces untouched, so no separate deploy.
-Verified:      Audit layer — full `npm audit` (no flag) at root: the two qs advisories are
-               GONE. What remains is 3 high, all of them the one accepted sharp advisory
-               counted across sharp → miniflare → wrangler. Nothing else.
-               Lockfile layer — a full version diff against HEAD shows qs as the ONLY package
-               that moved, in either direction.
-               Accepted-chain guard — miniflare's sharp verified byte-identical at 0.35.2
-               before and after. Nothing proposed touching it.
-               CI layer — run succeeded, all five jobs.
-               NOT reached: nothing rendered or requested. Per compliance there is no
-               behavioural check here, and I claim none.
+Verified:      1. Audit layer, observed — full `npm audit` (no flag) at root: the two qs
+                  advisories are GONE. What remains is 3 high, all of them the one accepted
+                  sharp advisory counted across sharp → miniflare → wrangler. Nothing else.
+               2. Lockfile layer, observed — a full version diff against HEAD shows qs as the
+                  ONLY package that moved, in either direction.
+               3. Accepted-chain guard, observed — miniflare's sharp verified byte-identical
+                  at 0.35.2 before and after. Nothing proposed touching it.
+               4. CI layer — run succeeded, all five jobs.
+NOT verified:  1. Nothing rendered or requested. Per compliance there is no behavioural
+                  check here, and I claim none.
 Next:          nothing. Per compliance this joins no walk and gets no register entry.
 Surprises:     1. qs LIVES IN ONE WORKSPACE, NOT SEVERAL. The box allowed for it appearing in
                   three. It is only in root, pulled by express and body-parser; the other two
@@ -47,6 +50,9 @@ Surprises:     1. qs LIVES IN ONE WORKSPACE, NOT SEVERAL. The box allowed for it
                   none. That follows from there being no open alerts at push time — a
                   consequence of the dismissals in Surprise 2, not evidence that this commit
                   removed anything beyond qs.
+Sensitive changes:
+  file              | what changed       | why sensitive                  | how checked                         | fails
+  package-lock.json | qs 6.15.3 → 6.16.0 | decides which code is installed | full audit; version diff against HEAD | not a guard
 === END HANDBACK ===
 ```
 
