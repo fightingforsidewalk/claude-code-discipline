@@ -8,15 +8,37 @@ installs like any skill: copy the folder into `.claude/skills/` or upload it und
 instructions. The agent's pre-ship check (`skills/ship-check/`) installs the same way on the
 agent's side, and the prompt below copies it into the repo.
 
+The session reads the package at a release tag and writes nothing outside the repo it is
+adopting in. Before pasting, fill in the tag on the prompt's Package line and keep one of
+its two ways of reading:
+
+- **(a) A local clone you bring to that tag yourself**, before the session starts: in the
+  clone, `git fetch --tags`, then `git checkout <tag>`. The session reads it as it stands
+  and never pulls, fetches or checks out there.
+- **(b) The public repository at that tag.** Nothing of the package needs to be on the
+  machine.
+
+A repo whose rules wall off other folders names that one clone path in the prompt as a
+read-only exception, which line (a) does; it never widens its own walls.
+
 ## The prompt
 
 ```
 You are adopting a standing set of behaviors for this repository: rules for every coding
 session, and a fixed HANDBACK block that ends every session that changes anything.
-Nothing in it is specific to the project it came from except the placeholders in angle
-brackets, which you will fill from THIS repo.
-The template is the file CLAUDE.md.template in the package I have given you (or pasted below
-this prompt). Do the following in order.
+Nothing in it is specific to the project it came from except the template's placeholders
+in angle brackets, which you will fill from THIS repo.
+
+Package: claude-code-discipline at release tag <tag>, read in the one way kept here:
+  (a) the local clone at <local clone path>, which I have already brought to that tag. It
+      is a read-only sibling: you may read it at that tag and never write to it. No pull,
+      no fetch, no checkout, no other write there. If
+      `git -C <local clone path> describe --tags --exact-match` does not print the tag,
+      stop and tell me; do not fix it.
+  (b) the public repository at that tag:
+      https://github.com/fightingforsidewalk/claude-code-discipline/tree/<tag>
+Read the package and this repo, and write only in this repo. The template is the package's
+file CLAUDE.md.template. Do the following in order.
 
 1. READ THIS REPO FIRST. Identify: the build command(s); the test command(s) and the current
    passing count; the checks exactly as CI runs them; whether a linter is actually configured
@@ -29,17 +51,26 @@ this prompt). Do the following in order.
    anything that changes what a deploy uploads); how dependency updates arrive, by hand or
    from an automated updater, and that updater's configuration; whether commits here are
    signed (read the configuration; never create, change or disable it); and any sibling
-   repos on this machine that must be named as off-limits. Read no credential, and list
-   nothing else on the machine.
+   repos on this machine that must be named as off-limits. The package's clone, where the
+   Package line names one, is the one folder outside this repo you read. Read no
+   credential, and list nothing else on the machine.
 
 2. INSTALL THE SHIP CHECK. Copy skills/ship-check/ from the package into .claude/skills/ in
    this repo, so it loads in every session here. If this repo already has a ship-check skill,
    show me the diff between the two and wait; do not overwrite it.
 
-3. IGNORE THE LOCAL SETTINGS FILE. Add .claude/settings.local.json to this repo's .gitignore
-   (create .gitignore if absent) unless a line there already covers it. It is one person's
-   local settings and does not belong in the history. If the file is already tracked, do not
-   remove it: say so under NEEDS YOU.
+3. SET THE IGNORE RULE. This repo's .gitignore (create it if absent) must ignore
+   .claude/settings.local.json and must not ignore .claude/skills/. The settings file is
+   one person's local settings and does not belong in the history; the skill from step 2
+   has to reach the commit. A line that ignores all of .claude/ does not count as covering
+   the settings file, because it drops the skill without a word: narrow it to
+   .claude/settings.local.json. Then check both:
+     git check-ignore -v .claude/skills/ship-check/SKILL.md   prints nothing
+     git check-ignore .claude/settings.local.json             prints the path
+   If the narrowing brings other files under .claude/ into view, add none of them: list
+   them in step 5 for me to decide. If the settings file is already tracked, the second
+   check prints nothing whatever .gitignore holds; do not remove the file: say so under
+   NEEDS YOU.
 
 4. WRITE CLAUDE.md at the repo root from CLAUDE.md.template (create it if absent; if it
    exists, add the sections it lacks and merge the ones it has, removing nothing). Replace
@@ -48,15 +79,17 @@ this prompt). Do the following in order.
    exist is worse than no rule. Keep the Standing behaviors and Handback contract sections
    verbatim except for the placeholders.
 
-5. SHOW ME THE DIFF to CLAUDE.md and .gitignore before committing anything. List every
+5. SHOW ME THE DIFF to CLAUDE.md and .gitignore before committing anything, and the
+   output of `git status --short -uall .claude/`, which must list the copied skill. List every
    placeholder you filled and what you filled it with, and every line you deleted as
    not-applicable. If commits here are not signed, say so and ask whether the signing rule
    goes in: setting up signing is mine to do, never yours. If an automated updater merges
    on its own or has no waiting period, say so; do not edit its configuration. Wait for my
    approval. Do not commit, push, or run anything else before I approve.
 
-6. AFTER I APPROVE: commit it (one commit, message in this repo's existing style — read the
-   last ten commit messages first; signed where this repo signs; never a force-push), push,
+6. AFTER I APPROVE: commit CLAUDE.md, .gitignore and the copied skill by name (one commit,
+   message in this repo's existing style — read the last ten commit messages first — and
+   naming the package tag; signed where this repo signs; never a force-push), push,
    verify the hash on the remote — and end this session with a handback in exactly the shape
    the new CLAUDE.md specifies, describing this change. That handback is the proof the
    contract is installed; if it is missing a line, the installation is not done.
@@ -196,6 +229,13 @@ there as well as the commit.
 Have the planning chat give the box the next number in the project's sequence; with no
 planning chat, drop the number and run it without one.
 
+The box reads the package at a release tag and writes nothing outside the repo. Fill in the
+tag and keep one of the two ways of reading on its Context line. For a local clone, bring
+it to the tag yourself first and keep the Keyboard first and Scope OUT lines that name it;
+for the public repository, set Keyboard first to `none` and delete the Scope OUT line about
+the clone. A repo whose rules wall off other folders names that one clone path in the box
+as a read-only exception, which the Scope OUT line does; it never widens its own walls.
+
 ```
 === BOX <number>: update CLAUDE.md to the current coding discipline ===
 Repo:       <absolute path of the repo>
@@ -210,30 +250,51 @@ Hazards:    Exposure and security: CLAUDE.md and the commit message are read by 
              signs, signed by any key but the one the Signing key line names, or whose
              author is not the no-reply address, stops before the push.
 Reads first: none — the design relies on no platform behavior
-Keyboard first: none
-Context:    The package is at <local clone path> (git pull there first). If it is not on
-            this machine, read https://github.com/fightingforsidewalk/claude-code-discipline
-            instead. You may read the package; never write to it. Read only the package and
-            this repo.
+Keyboard first: the human has brought the clone at <local clone path> to <tag>
+            (`git fetch --tags`, then `git checkout <tag>`, run there by the human)
+Context:    The package is claude-code-discipline at release tag <tag>, read in the one
+            way kept here:
+            (a) the local clone at <local clone path>, already at that tag. No pull, no
+                fetch, no checkout, no other write there by you.
+            (b) the public repository at that tag:
+                https://github.com/fightingforsidewalk/claude-code-discipline/tree/<tag>
+            Read only the package and this repo; write only in this repo.
 Scope IN:   1. CLAUDE.md
             2. .claude/skills/ship-check/SKILL.md
-            3. .gitignore, only to add .claude/settings.local.json where no line covers it
+            3. .gitignore, only so that it ignores .claude/settings.local.json and does not
+               ignore .claude/skills/
 Scope OUT:  no other file; no --force
+            you may read <local clone path> at tag <tag>; never write to it
 Tests:      none — a rules file has no test of its own. What stands in is the diff at the
             STOP, read by the human.
-Steps:      1. confirm the Repo line; pull the package; note its commit hash
-            2. find the last commit here whose message names a package commit, if any, and
-               diff the package from that commit to now; otherwise compare against the
-               whole template
+Steps:      1. confirm the Repo line. Confirm the package is at the tag without writing
+               to it and note the commit the tag names: for (a),
+               `git -C <local clone path> describe --tags --exact-match` prints the tag
+               and `git -C <local clone path> rev-parse HEAD` the commit, and anything
+               else is a stop for the human, never a fix by you; for (b),
+               `git ls-remote --tags https://github.com/fightingforsidewalk/claude-code-discipline`
+               prints the commit on the line ending `<tag>^{}`
+            2. find the last commit here whose message names a package commit, if any, and,
+               where (a) gives you the history, diff the package from that commit to the
+               tag; otherwise compare against the whole template
             3. for each standing behavior and the handback contract, take the template's
                current wording; keep every rule, line note and section specific to this
                repo; where this file has its own version of a rule the template changed,
                show both and recommend one
             4. recopy skills/ship-check/SKILL.md into .claude/skills/ship-check/
-            5. add .claude/settings.local.json to .gitignore where no line covers it
-            STOP: show the diff, what was replaced, what was kept as repo-specific, and
-            any rule needing a choice. Wait for approval.
-            6. commit the files by name with a message naming the package commit, e.g.
+            5. make .gitignore ignore .claude/settings.local.json and not ignore
+               .claude/skills/. A line ignoring all of .claude/ does not count as covering
+               the settings file: narrow it to .claude/settings.local.json. Check both:
+               `git check-ignore -v .claude/skills/ship-check/SKILL.md` prints nothing,
+               and `git check-ignore .claude/settings.local.json` prints the path (for a
+               settings file already tracked it prints nothing: leave the file and say so
+               at the STOP). Other files the narrowing brings into view are listed at the
+               STOP, never added
+            STOP: show the diff, what was replaced, what was kept as repo-specific, the
+            output of `git status --short -uall .claude/`, and any rule needing a choice.
+            Wait for approval.
+            6. commit the files by name with a message naming the package tag and
+               commit, e.g.
                "Coding sessions: update to claude-code-discipline <tag> (<hash>)"; push;
                verify the hash on the remote
 Docs:       CLAUDE.md is the doc
@@ -244,7 +305,9 @@ Signing key: where this repo signs, signed means signed by its own key.
             `ssh-keygen -lf <this repo's public key file>` prints. Read only that public
             file. Any other key, or none, stops before the push.
 Acceptance: - hash on the remote; git status --porcelain clean
-            - the commit message names the package commit used
+            - the commit message names the package tag and commit used
+            - the two check-ignore results from step 5
+            - nothing written outside this repo
             - handback in the shape the updated CLAUDE.md specifies, Task line opening with
               this box's number
 === END BOX ===

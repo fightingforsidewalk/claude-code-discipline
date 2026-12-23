@@ -204,6 +204,12 @@ skills/ship-check/SKILL.md    the agent's pre-ship check, as a Claude skill (the
 LICENSE                       CC0 1.0
 ```
 
+## What is new in 1.3.2
+
+The adoption prompt and the Updating box now read the package at a release tag and write
+nothing outside the adopting repo, and they keep the copied ship-check skill out of a
+`.gitignore` line that ignores all of `.claude/`.
+
 ## What is new in 1.3.1
 
 The last British spellings are gone from the prompts, boxes and examples people copy, and
