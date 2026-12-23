@@ -185,7 +185,7 @@ Its limits:
 When this package changes, bring a repo's `CLAUDE.md` up to date with the box below, in a
 Claude Code session opened in that repo. Adoption adds and removes nothing; an update has to
 replace, because a reworded rule kept alongside its old wording is two rules. So the update
-takes the template's current text for every standing behaviour and the handback contract,
+takes the template's current text for every standing behavior and the handback contract,
 keeps everything specific to the repo, and stops to show you the diff before committing.
 
 `CLAUDE.md` carries no version line. Which package commit a repo matches is recorded in the

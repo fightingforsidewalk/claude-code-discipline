@@ -13,7 +13,7 @@ rather than feelings.
 
 The short form ships as a skill at `skills/ship-check/SKILL.md`; this file is the reasoning
 behind it. Install the skill, or paste its checklist into the repo's `CLAUDE.md` under standing
-behaviours. Either works. What matters is that it runs before the handback, not after the
+behaviors. Either works. What matters is that it runs before the handback, not after the
 human asks. The skill is the canonical list for the numbered sections; if the two ever
 disagree there, the skill is right and this file is behind. The part headed "The checks a
 repository carries" lives only in this file.
@@ -22,7 +22,7 @@ repository carries" lives only in this file.
 
 ## Read this before you read the list
 
-**Sections 1 to 4 below are commodity.** Do not build a shell string from input, parameterise
+**Sections 1 to 4 below are commodity.** Do not build a shell string from input, parameterize
 your SQL, allow-list then containment-check a path, do not commit secrets, ship a
 `.gitignore`, write atomically. Every security checklist written this century has them and
 they are not a contribution — they are here because a checklist with holes in the obvious
@@ -90,7 +90,7 @@ bare word is useless.
 - **Secrets.** No keys, tokens, passwords, connection strings, private hostnames. Reference
   secrets by location and rotation path, never by value. Grep for `key`, `token`, `secret`,
   `password`, `://`. A hit is reported as the file and the kind of finding, never the match.
-- **Names**, when the artefact is for others: people, company, products, internal role names,
+- **Names**, when the artifact is for others: people, company, products, internal role names,
   local paths. Include the LICENSE holder line — a neutral holder unless attribution was
   asked for.
 - **Unresolved placeholders.** `TODO`, `TBD`, `<your-handle>`, `example.com`. Fill them,
@@ -129,7 +129,9 @@ bare word is useless.
 
 **A gate is worth exactly what its negative case can see.** For every refusal written, feed it
 the input it should refuse and show the refusal in the handback. Then run the happy path once
-more to show the guard did not break it.
+more to show the guard did not break it. Where a test asserts the refusal, the same test
+first shows the attempt succeeding without the guard, under the same set-up: a refusal
+proves nothing if the attempt would have failed anyway.
 
 **When fixing a defect rather than writing a new guard, the order is the control.** Reproduce
 the defect against the unfixed code and show it happening, *then* fix, *then* show it refused.
@@ -151,10 +153,23 @@ change, name the checks that fail, then restore the file and compare it byte for
 the control in a scratch copy. A control with nothing failing has found a hole in the tests.
 Every wait in a test is bounded, so a control fails rather than hangs.
 
+**A new test that waits on anything is run once on a deliberately busy machine before it is
+trusted.** A quiet machine hides every dependence on timing. The agent starts the load
+itself and stops it by handle, and the handback gives the counts quiet and loaded.
+
+**A shared set-up that fails, fails once and keeps its cause.** Every test that needs it then
+fails at once with that cause, and none rebuilds it. A set-up rebuilt by each test turns one
+failure into many slow ones, none of them naming the cause.
+
+**A stand-in for a program another tool runs does toward that tool what the real program
+does:** it reads what it is handed, writes what is expected, and exits as the real one
+would. A stand-in that does less passes while the input is small and fails the caller when
+it is not. To see whether a stand-in is exposed, hand it a large input.
+
 **Scope, so this stays a control and not ceremony.** It applies when the claim is *a defect is
 fixed* or *a guard works* — security, correctness, anything where a passing result is the
 evidence. It does not apply to documentation, copy, formatting, renames, or any change with
-no refusal behaviour to demonstrate. Those have nothing to go red, and inventing a step for
+no refusal behavior to demonstrate. Those have nothing to go red, and inventing a step for
 them buys nothing. This is the same gate-by-risk principle the box format already uses.
 
 **The same rule governs the comment left behind in the code.** A comment asserting a
@@ -192,7 +207,7 @@ here and not in the skill. Take the ones that apply and say which do not.
   the home folder's path, the package managers' home folders, the repository's absolute path,
   and the user name as a part of a path. It fails closed when there is no output or no file
   was read, and it prints the file and the kind of finding, never the match.
-- **Compiled artefacts carry no trace of the machine.** Remap the build machine's paths to a
+- **Compiled artifacts carry no trace of the machine.** Remap the build machine's paths to a
   fixed neutral name at compile time. Pin the compiler to an exact version. Test that two
   builds from two folders give the same bytes. A published digest names the environment that
   built it.
@@ -210,6 +225,10 @@ here and not in the skill. Take the ones that apply and say which do not.
   skip the gate states in its output and the CI run shows as a warning, because a third
   party's outage says nothing about the change; the claim is then "skipped", never "passed".
   A file the caller names that cannot be read is an error.
+- **Tests do not read the machine's own configuration.** A test that reads it passes or
+  fails by what one machine happens to have set. A test of a tool that reads user-level or
+  system settings gives the tool settings of the test's own, and shows the tool reading
+  them.
 - **Material that must never be committed is refused, not remembered.** Where a tool produces
   files that must stay out of the history, a guard run by the gate and as a pre-commit hook
   refuses them by name and by content.
@@ -274,7 +293,7 @@ demonstrated, in what order, and what was not checked.
 `skills/ship-check/SKILL.md`, beside `skills/coding-agent-discipline/`. It installs the same
 way: copy the folder into `.claude/skills/` in the repo, or upload it under
 *Settings → Capabilities → Skills*, or paste its checklist into `CLAUDE.md` under standing
-behaviours. `ADOPT.md` installs it with the rest.
+behaviors. `ADOPT.md` installs it with the rest.
 
 ---
 

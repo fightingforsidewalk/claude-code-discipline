@@ -15,11 +15,11 @@ the root of the claude-code-discipline package
 1. INPUT THAT BECOMES SOMETHING ELSE. Paths: allow-list the characters AND resolve-and-contain
    the final path, tested with `../../x`, `x/../../y`, `..`. Shell: argument lists, never a
    string built from input. Format strings, regex, SQL, HTML: ask of every input what language
-   it lands in, and escape or parameterise for that language. File content that is also
+   it lands in, and escape or parameterize for that language. File content that is also
    syntax (comment delimiters, fences, front-matter): refuse or escape.
 
 2. NOT IN THE FILES. Secrets, referenced by location and rotation path, never by value; grep
-   for `key`, `token`, `secret`, `password`, `://`. Names, when the artefact is for others:
+   for `key`, `token`, `secret`, `password`, `://`. Names, when the artifact is for others:
    people, companies, products, internal roles, local paths. Unresolved placeholders (`TODO`,
    `TBD`, `<your-handle>`, `example.com`): fill, remove, or name as the human's to fill.
    Session-specific paths. Invisible characters: scan the final bytes for anything below
@@ -34,19 +34,27 @@ the root of the claude-code-discipline package
    file with YAML front-matter goes through a parser before packaging, never an eyeball, and a
    `description:` value carrying a colon-space is quoted, or YAML reads the colon as a nested
    key and a strict loader refuses the file. Help text and docstrings match current
-   behaviour.
+   behavior.
 
 4. WRITES AND FAILURE. Atomic writes: temp file then replace. Assert invariants before
    mutating, so a failed assertion leaves the file untouched. Fail loudly with a reason a
    human can act on. Refuse the dangerous case rather than warn, when refusing is free.
 
 5. PROVE THE GUARDS, IN ORDER. Feed every refusal the input it should refuse and show the
-   refusal in the handback; then run the happy path once more. When FIXING a defect:
+   refusal in the handback; then run the happy path once more. A test that asserts a
+   refusal first shows the attempt succeeding without the guard, under the same set-up.
+   When FIXING a defect:
    reproduce it against the unfixed code and show it, then fix, then show it refused.
    Verifying only after the fix cannot distinguish "the guard works" from "the defect was
    never there". If reproduction is impractical, say so and say what was checked instead.
    Applies to correctness and security claims, not to docs, copy or renames. A comment
    asserting a verification is itself a claim and carries who established it and how.
+   Tests: a new test that waits on anything is run once on a deliberately busy machine
+   before it is trusted, with load you start and stop by handle, and the handback gives the
+   counts quiet and loaded. A shared set-up that fails, fails once and keeps its cause; every
+   test that needs it then fails at once with that cause, and none rebuilds it. A stand-in
+   for a program another tool runs reads what it is handed, writes what is expected and
+   exits as the real one would; hand it a large input to see whether it is exposed.
 
 6. BEFORE PACKAGING. Run sections 1, 2 and 5 on the final tree, not the draft. List every file
    going out. Name any section that did not apply and why. If a second reviewer exists

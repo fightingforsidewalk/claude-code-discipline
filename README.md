@@ -12,7 +12,7 @@ Four pieces, all plain Markdown:
 
 - **`CLAUDE.md.template`** — what the coding agent reads at the start of every session: scope
   walls, the real commands, the gates that exist (and the ones that don't), standing
-  behaviours, and the **handback contract** — a fixed block every session ends with.
+  behaviors, and the **handback contract** — a fixed block every session ends with.
 - **`BOX.md`** — how the planning chat writes a task for the agent: a number, key or no key,
   hazards before steps, the platform facts read first, what the human runs at the keyboard
   first, scope as actions, the negative control, docs by filename, acceptance as
@@ -55,7 +55,7 @@ something the docs don't say, or that it broke something and quietly repaired it
 All four of those are the information you actually needed.
 
 The contract here came out of running one agent under a planning chat on a real product.
-Every line is there because something went wrong without it. The centrepiece is the
+Every line is there because something went wrong without it. The centerpiece is the
 **handback** — a fixed block whose last line is **Surprises**, numbered — and the
 rule that makes it work: **flag, don't silently decide.**
 
@@ -94,12 +94,15 @@ full version and what the planning chat did with it.
   Surprises. Silently skipping and silently doing extra are equally wrong.
 - **Prove at the layer that enforces.** "The handler rejects it" is not "the database refuses
   it." Name the layer you reached and claim only that one.
-- **A behavioural check, or "none" with a reason.** "Build succeeded" is never the check.
+- **A behavioral check, or "none" with a reason.** "Build succeeded" is never the check.
 - **Say how you know, and what you did not check.** Each claim is observed, read in code or
   configuration, or inferred, and says which. The handback has a line for what was not
   verified.
 - **Show that the tests can fail.** Break the change on purpose, name the check that fails,
-  restore. A test that cannot fail proves nothing.
+  restore. A test that cannot fail proves nothing, and neither does a refusal of something
+  that would have failed anyway.
+- **A test does not depend on the machine's speed.** No race against the real clock; a time
+  limit exists to catch a hang and sits at least ten times above the time measured.
 - **Never name a gate that does not exist.** A criterion naming a linter in a repo with no
   linter closes on nothing, indistinguishably from passing. And a gate that fails *softly* is
   worse than one that is missing — it prints something reassuring on the way past.
@@ -143,6 +146,34 @@ full version and what the planning chat did with it.
   from "the defect was never there". Show the red step, then the fix, then the refusal, and
   say which sections of the check did not apply rather than reporting a bare "clean".
 
+## Where this sits, and its limits
+
+Larger organizations do not make the developer's machine trustworthy; they move the check
+off it:
+
+- the code host enforces branch rules: signed commits, a second reviewer, no history rewrite
+- builds run on fresh throwaway machines
+- deploys come only from a pipeline with short-lived credentials
+- the shipped artifact is signed, with a record of how it was built (Sigstore and SLSA are
+  the usual names), and checked at the point of deployment
+- two people for anything that matters
+- hardware keys that need a touch to sign
+
+For one person working with AI agents, this package is the honest substitute, not the same
+thing: signed commits, with unsigned ones refused by host rules where the plan allows; the
+outside check at the human's keyboard; agent sessions with no credential, confined to one
+repository; and release immutability.
+
+When a team forms or a paid plan arrives, take the enterprise layers: host-enforced rules
+everywhere, and deploys moved off the laptop.
+
+Its limits, stated plainly. It is long and asks a lot before it gives back; the template
+names the rules the others lean on. It has been run by one person with two AI chats, and
+whether it holds for a team is untested.
+
+If you adopt it and get stuck, open an issue and say where: a stranger's confusion is the
+measure that counts.
+
 ## Quick start
 
 1. Open a Claude Code session in your repo and paste the prompt from [`ADOPT.md`](ADOPT.md).
@@ -173,6 +204,21 @@ skills/ship-check/SKILL.md    the agent's pre-ship check, as a Claude skill (the
 LICENSE                       CC0 1.0
 ```
 
+## What is new in 1.3.0
+
+Eight changes to how tests are written and read, and one new section here.
+
+- **The template** says a test of a guard first shows the attempt succeeding without the
+  guard, and adds a rule: a test does not depend on the machine's speed.
+- **The ship check** says a new test that waits is run once on a busy machine, a shared
+  set-up fails once and keeps its cause, a stand-in for a program behaves toward its caller
+  as the real one does, and tests do not read the machine's own configuration.
+- **The feedback loop** says a slow or flaky test is measured before it is changed.
+- **The box** says a test over every point in a sequence is a loop, with the count handed
+  back.
+- **This file** gains "Where this sits, and its limits".
+- **Spelling** is American throughout the prose and the box shapes.
+
 ## What is new in 1.2.0
 
 Twenty-two changes, after an outside review and more use.
@@ -183,7 +229,7 @@ Twenty-two changes, after an outside review and more use.
   words, and committing another box's prepared work.
 - **The handback** gains a fourth Deploy state, "committed, not applied; proof owed", and
   two to five plain sentences above the block.
-- **The template** says which standing behaviours the others lean on and that all are meant
+- **The template** says which standing behaviors the others lean on and that all are meant
   to be kept, no longer sends the agent to a file it will not have, and adds three rules: a
   model of a third party proves only the calling code, a gate is never run a third time,
   and the owner's own signed release may skip the dependency wait.
@@ -199,5 +245,5 @@ To update a repo that already adopted an earlier version, run the box in
 
 [CC0 1.0](LICENSE) — public domain, no attribution required. Change the line names, keep the
 Surprises section, and if an agent ever surprises you in a way this contract did not catch,
-that is a new line for the standing behaviours — add it with the date and the incident, the
+that is a new line for the standing behaviors — add it with the date and the incident, the
 way every line here was added.

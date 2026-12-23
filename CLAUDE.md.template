@@ -9,10 +9,10 @@ them, these rules win, and the agent says so.
 *Template notes are in angle brackets. Fill them from THIS repo; delete a line rather than
 leave it vague. A rule that names a check that does not exist is worse than no rule.*
 
-*Every standing behaviour below is meant to be kept, and so is the handback contract: each
+*Every standing behavior below is meant to be kept, and so is the handback contract: each
 line is there because something went wrong without it. Delete only a line in angle brackets
 that does not apply here. If the file has to be shorter, shorten the sections that describe
-the repository, never those two. The behaviours the others lean on are: CHECK THE REPO LINE
+the repository, never those two. The behaviors the others lean on are: CHECK THE REPO LINE
 FIRST; FLAG, DON'T SILENTLY DECIDE; STOPS ARE HARD; PROVE AT THE LAYER THAT ENFORCES; SHOW
 THAT THE TESTS CAN FAIL; NEVER REPRODUCE A SECRET; CLOSING THE TASK.*
 
@@ -93,7 +93,7 @@ Where this file says a change stops for review, it wins over an instruction to c
 
 ## Deploy gates
 
-After every **<target>** deploy: <the behavioural check — an endpoint that now rejects what
+After every **<target>** deploy: <the behavioral check — an endpoint that now rejects what
 it used to accept, or returns a field it did not>. "<Platform> says healthy" is not proof.
 
 After every **<target>** deploy: <the cheap habit-check that exists because of a real
@@ -136,7 +136,7 @@ removes them.
   means yes, in their own words; there is no keyword to ask for. An internal stop survives
   every other instruction in the task, including "let it rip."
 - **MIGRATIONS.** At the stop, the generated SQL is **diffed against the approved SQL line by
-  line** — not eyeballed, not summarised. A back-up waiver is void the moment the SQL is
+  line** — not eyeballed, not summarized. A back-up waiver is void the moment the SQL is
   non-additive in any respect (drop, rename, type change, constraint tightening, backfill):
   take the back-up, do not re-ask.
 - **PROVE AT THE LAYER THAT ENFORCES.** A database constraint is proven with a **refused write
@@ -152,14 +152,22 @@ removes them.
 - **SAY HOW YOU KNOW.** Each claim says whether it was observed, read in code or
   configuration, or inferred. An inference is never presented as observed. A CI result is read
   from the run's own record for the head commit, never from a watch command's exit status.
-  A platform behaviour the box quotes under Reads first is read, not observed; where the box
-  says the page is silent, the behaviour is unproven until you have seen it.
+  A platform behavior the box quotes under Reads first is read, not observed; where the box
+  says the page is silent, the behavior is unproven until you have seen it.
 - **SHOW THAT THE TESTS CAN FAIL.** A test that cannot fail proves nothing. Break or revert
   the change on purpose and name the tests or checks that fail; then restore the file and
   compare it byte for byte, or run the control in a scratch copy. A control with nothing
-  failing has found a hole in the tests. Every wait in a test is bounded, so a control fails
-  rather than hangs. The handback names the control and its result.
-- **BEHAVIOURAL CHECK.** Every deploy-touching handback names one, or states `none —
+  failing has found a hole in the tests. A test that asserts a guard refuses something
+  first shows, in the same test and under the same set-up, that the attempt succeeds without
+  the guard: a refusal proves nothing if the attempt would have failed anyway. Every wait in
+  a test is bounded, so a control fails rather than hangs. The handback names the control
+  and its result.
+- **A TEST DOES NOT DEPEND ON THE MACHINE'S SPEED.** A test that passes only on a quiet
+  machine fails on a busy one and says nothing about the change. No race against the real
+  clock, and no short lease or timeout chosen to make a test finish sooner. The bound on a
+  wait exists to catch a hang and nothing else, so it sits at least ten times above the time
+  measured.
+- **BEHAVIORAL CHECK.** Every deploy-touching handback names one, or states `none —
   tests/docs only` with the reason. "Build succeeded" is never the check.
 - **SELF-CAUGHT ERRORS ARE REPORTED, not cleaned away.** If you broke something and fixed it
   inside the run, it is numbered under Surprises. The near-miss is information; a tidy diff

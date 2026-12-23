@@ -23,16 +23,16 @@ Hazards:    Exposure and security: <who can ever see each file, each commit mess
              only; never write it anywhere">
             Stop gates: <every STOP in Steps, and every condition under Commit and Signing
              key that stops before a push, named here in one place>
-Reads first: <the platform behaviour the design relies on, quoted from current
+Reads first: <the platform behavior the design relies on, quoted from current
              documentation with the date it was read> | the page is silent — <on what> |
-             none — <the design relies on no platform behaviour>
+             none — <the design relies on no platform behavior>
 Keyboard first: <what the human runs before pasting the box, because the agent holds no
              credential: a private fetch, a token read> | none
 Context:    <the two or three facts the agent needs and would not find by reading the repo:
              the decision behind this, the ruling that constrains it, the file that owns the fact>
 Decisions:  <optional: 1. the rulings the work follows, numbered, when there are more than
              Context holds>
-Scope IN:   1. <exactly what changes, numbered: files / modules / behaviours>
+Scope IN:   1. <exactly what changes, numbered: files / modules / behaviors>
 Scope OUT:  <what it must not touch, stated as ACTIONS not roles: "write nothing under
              docs/system/" — never "that belongs to the review chat">
             <a sibling repository, where one is needed: "you may read ../<repo> at tag vX;
@@ -55,7 +55,7 @@ Signing key: <signed means signed by the project's own key. `git log -1 --format
 Acceptance: - <an observable: an endpoint that now rejects what it used to accept; a test
                count; a field that now appears>
             - <gates: only commands that exist in this repository and match what CI runs>
-            - <the behavioural check for the deploy, or "none — tests/docs only">
+            - <the behavioral check for the deploy, or "none — tests/docs only">
             - handback in the standard shape, Task line opening with this box's number
 === END BOX ===
 ```
@@ -92,7 +92,7 @@ Acceptance: - <an observable: an endpoint that now rejects what it used to accep
 - **Reads first: the platform fact, quoted and dated.** Where the design relies on how a
   platform behaves (a plan limit, a default, what an API answers), the box quotes the
   current documentation and the date it was read. Where the documentation does not say, the
-  box says "the page is silent" and on what, so the agent treats the behaviour as unproven
+  box says "the page is silent" and on what, so the agent treats the behavior as unproven
   and tests it. A platform fact from memory is the commonest wrong premise, and these move.
 - **Keyboard first, or none.** The agent holds no credential, so whatever needs one (a fetch
   from a private remote, a token read) is run by the human before the box is pasted, and the
@@ -120,7 +120,9 @@ Acceptance: - <an observable: an endpoint that now rejects what it used to accep
 - **The negative control is the default, not an option.** Tests names what is tested and the
   control: which change is reverted or broken on purpose, and that the checks which then fail
   are reported. A test that cannot fail proves nothing. A box with no control says "none"
-  and why.
+  and why. Where the cases are every point in a sequence (each write, each byte, each
+  step), the test is a loop over them, not a hand-picked few, and the handback gives the
+  count: the point nobody picked is where it breaks.
 - **Docs impact is enumerated by filename**, or stated as none with the reason. "Update the
   docs" is not an instruction. A box that names a doc the agent must not write says who
   writes it instead — the agent reports the change, a human makes it.
@@ -216,7 +218,7 @@ Hazards:    Exposure and security: private repository; the lockfile decides whic
              into the commit message.
             Stop gates: none in Steps; a commit that is unsigned, signed by any key but the
              project's, or whose author is not the no-reply address, stops before the push.
-Reads first: none — the design relies on no platform behaviour; the advisories are read
+Reads first: none — the design relies on no platform behavior; the advisories are read
              from `npm audit` in step 1.
 Keyboard first: none
 Context:    Two moderate advisories on the dev-only chain. Compliance ruled bump-not-accept.
@@ -243,7 +245,7 @@ Signing key: signed means signed by the project's key. `git log -1 --format='%G?
              push.
 Acceptance: - `npm audit` shows the two qs advisories absent and the accepted sharp chain present
             - lockfile diff against HEAD shows qs as the only package that moved
-            - behavioural check: none — dev-scoped lockfile change, no shipped output changed
+            - behavioral check: none — dev-scoped lockfile change, no shipped output changed
             - handback in the standard shape, Task line opening "12"
 === END BOX ===
 ```

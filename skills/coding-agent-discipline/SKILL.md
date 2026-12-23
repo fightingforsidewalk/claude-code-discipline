@@ -1,6 +1,6 @@
 ---
 name: coding-agent-discipline
-description: How a planning chat works with a coding agent (Claude Code or similar) so the human never has to evaluate code — writing a task as a numbered "box" with a key-or-no-key line, hazards before steps, scope as actions, a negative control, docs by filename, observable acceptance criteria, hard stops and commit rules written out; installing the CLAUDE.md standing behaviours and handback contract in a repo; and reading the handback that comes back as a plain-English checklist. Use it when writing a task for a coding agent, when a session's output comes back for review, or when setting up a new repo's CLAUDE.md.
+description: How a planning chat works with a coding agent (Claude Code or similar) so the human never has to evaluate code — writing a task as a numbered "box" with a key-or-no-key line, hazards before steps, scope as actions, a negative control, docs by filename, observable acceptance criteria, hard stops and commit rules written out; installing the CLAUDE.md standing behaviors and handback contract in a repo; and reading the handback that comes back as a plain-English checklist. Use it when writing a task for a coding agent, when a session's output comes back for review, or when setting up a new repo's CLAUDE.md.
 ---
 
 # Working with a coding agent
@@ -20,7 +20,7 @@ path, first line under the title, with the remote, the head and a clean tree bes
 **Key** (a tracker ID, or *no key* with the reason) · **Goal** (what is true when done) ·
 **Hazards** (exposure and security first: who can ever see each file, each commit message and
 the history, and what must never appear in any form; then every stop gate, named in one place)
-· **Reads first** (the platform behaviour the design relies on, quoted from current
+· **Reads first** (the platform behavior the design relies on, quoted from current
 documentation with the date it was read, or *the page is silent*, or *none* with why) ·
 **Keyboard first** (what the human runs before the box because the agent holds no credential,
 or *none*) · **Context** (facts the agent cannot find in the repo — three lines is long) ·
@@ -32,7 +32,7 @@ and pinned to a tag) · **Tests** (what is tested and the negative control, or *
 **Commit** (one coherent commit, pushed; or prepare, show and stop) · **Signing key** (signed
 means signed by the project's own key: the fingerprint git prints against the one the named
 public key file prints; any other key, or none, stops before the push) · **Acceptance** as
-observables, with gates that exist in the repository and match what CI runs, the behavioural
+observables, with gates that exist in the repository and match what CI runs, the behavioral
 check or *none — tests/docs only*, and always "handback in the standard shape, Task line
 opening with this box's number."
 
@@ -57,7 +57,9 @@ Rules that decide whether a box is good:
 - **Never name a gate that does not exist** in the repo. A criterion that cannot fail is not
   a criterion.
 - **The negative control is the default, not an option.** Tests names which change is
-  reverted or broken on purpose, and that the checks which then fail are reported.
+  reverted or broken on purpose, and that the checks which then fail are reported. Where
+  the cases are every point in a sequence, the test is a loop over them, not a hand-picked
+  few, and the handback gives the count.
 - **Never mint an identifier.** A box states the human's key or says *no key*. An agent that
   receives a box with neither will invent one, and a handback header is not an identifier.
   The key sits alongside the box number and neither replaces the other.
