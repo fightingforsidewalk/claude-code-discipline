@@ -158,7 +158,7 @@ removes them.
   the change on purpose and name the tests or checks that fail; then restore the file and
   compare it byte for byte, or run the control in a scratch copy. A control with nothing
   failing has found a hole in the tests. A test that asserts a guard refuses something
-  first shows, in the same test and under the same set-up, that the attempt succeeds without
+  first shows, in the same test and under the same setup, that the attempt succeeds without
   the guard: a refusal proves nothing if the attempt would have failed anyway. Every wait in
   a test is bounded, so a control fails rather than hangs. The handback names the control
   and its result.
@@ -287,7 +287,7 @@ else follows it.
     Git:           <hash + "pushed, verified on origin/<main>" | "NOT pushed — <why>">
     Deploy:        <per target, its state: NOT pushed | pushed | deployed | committed, not
                     applied; proof owed. Then what the push sets in motion, what to check
-                    afterwards, and what you can and cannot observe from this seat>
+                    afterward, and what you can and cannot observe from this seat>
     Verified:      1. <what you actually OBSERVED, at the layer you observed it — live DB |
                        live endpoint | library | render — never phrased to imply a stronger
                        layer>

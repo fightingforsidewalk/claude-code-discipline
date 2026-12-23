@@ -27,7 +27,7 @@ Verified:      1. Audit layer, observed — full `npm audit` (no flag) at root: 
                3. Accepted-chain guard, observed — miniflare's sharp verified byte-identical
                   at 0.35.2 before and after. Nothing proposed touching it.
                4. CI layer — run succeeded, all five jobs.
-NOT verified:  1. Nothing rendered or requested. Per compliance there is no behavioural
+NOT verified:  1. Nothing rendered or requested. Per compliance there is no behavioral
                   check here, and I claim none.
 Next:          nothing. Per compliance this joins no walk and gets no register entry.
 Surprises:     1. qs LIVES IN ONE WORKSPACE, NOT SEVERAL. The box allowed for it appearing in

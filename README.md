@@ -71,7 +71,7 @@ Git:           779f42c — pushed, verified on origin/main.
 Deploy:        Push fired the frontend auto-deploy; qs is not in the shipped bundle; output unchanged.
 Verified:      1. Audit layer, observed — the two advisories GONE; the accepted chain still
                   present, byte-identical.
-NOT verified:  1. Nothing rendered. No behavioural check exists here, and I claim none.
+NOT verified:  1. Nothing rendered. No behavioral check exists here, and I claim none.
 Next:          nothing.
 Surprises:     1. qs lives in ONE workspace, not the three the box allowed for.
                2. The accepted-chain alerts were dismissed DURING this box by someone else —
@@ -193,7 +193,7 @@ measure that counts.
 README.md
 ADOPT.md                      the prompt that installs the agent's side in a repo
 CLAUDE.md.template            scope · stack · commands · architecture · database · deploy gates ·
-                              sources of truth · standing behaviours · handback contract
+                              sources of truth · standing behaviors · handback contract
 BOX.md                        how to write a task for the agent, with an example
 FEEDBACK-LOOP.md              how to read what comes back; what the human never does
 SHIP-CHECK.md                 the agent's check on its own output before the handback, with the reasoning
@@ -204,6 +204,11 @@ skills/ship-check/SKILL.md    the agent's pre-ship check, as a Claude skill (the
 LICENSE                       CC0 1.0
 ```
 
+## What is new in 1.3.1
+
+The last British spellings are gone from the prompts, boxes and examples people copy, and
+the ship-check skill's item 5 now says a change's own tests are shown able to fail.
+
 ## What is new in 1.3.0
 
 Eight changes to how tests are written and read, and one new section here.
@@ -211,7 +216,7 @@ Eight changes to how tests are written and read, and one new section here.
 - **The template** says a test of a guard first shows the attempt succeeding without the
   guard, and adds a rule: a test does not depend on the machine's speed.
 - **The ship check** says a new test that waits is run once on a busy machine, a shared
-  set-up fails once and keeps its cause, a stand-in for a program behaves toward its caller
+  setup fails once and keeps its cause, a stand-in for a program behaves toward its caller
   as the real one does, and tests do not read the machine's own configuration.
 - **The feedback loop** says a slow or flaky test is measured before it is changed.
 - **The box** says a test over every point in a sequence is a loop, with the count handed

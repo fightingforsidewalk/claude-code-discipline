@@ -11,7 +11,7 @@ agent's side, and the prompt below copies it into the repo.
 ## The prompt
 
 ```
-You are adopting a standing set of behaviours for this repository: rules for every coding
+You are adopting a standing set of behaviors for this repository: rules for every coding
 session, and a fixed HANDBACK block that ends every session that changes anything.
 Nothing in it is specific to the project it came from except the placeholders in angle
 brackets, which you will fill from THIS repo.
@@ -201,7 +201,7 @@ planning chat, drop the number and run it without one.
 Repo:       <absolute path of the repo>
             remote <name> · head origin/<main> after a pull · tree clean. Stop on a mismatch.
 Key:        no key, discipline update
-Goal:       This repo's CLAUDE.md carries the package's current standing behaviours and
+Goal:       This repo's CLAUDE.md carries the package's current standing behaviors and
             handback contract, with every repo-specific rule kept.
 Hazards:    Exposure and security: CLAUDE.md and the commit message are read by everyone
              who can read this repo. Nothing from the package's clone path, this machine or
@@ -209,7 +209,7 @@ Hazards:    Exposure and security: CLAUDE.md and the commit message are read by 
             Stop gates: the STOP after step 5; a commit that is unsigned where this repo
              signs, signed by any key but the one the Signing key line names, or whose
              author is not the no-reply address, stops before the push.
-Reads first: none — the design relies on no platform behaviour
+Reads first: none — the design relies on no platform behavior
 Keyboard first: none
 Context:    The package is at <local clone path> (git pull there first). If it is not on
             this machine, read https://github.com/fightingforsidewalk/claude-code-discipline
@@ -225,7 +225,7 @@ Steps:      1. confirm the Repo line; pull the package; note its commit hash
             2. find the last commit here whose message names a package commit, if any, and
                diff the package from that commit to now; otherwise compare against the
                whole template
-            3. for each standing behaviour and the handback contract, take the template's
+            3. for each standing behavior and the handback contract, take the template's
                current wording; keep every rule, line note and section specific to this
                repo; where this file has its own version of a rule the template changed,
                show both and recommend one

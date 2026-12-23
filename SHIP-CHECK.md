@@ -130,7 +130,7 @@ bare word is useless.
 **A gate is worth exactly what its negative case can see.** For every refusal written, feed it
 the input it should refuse and show the refusal in the handback. Then run the happy path once
 more to show the guard did not break it. Where a test asserts the refusal, the same test
-first shows the attempt succeeding without the guard, under the same set-up: a refusal
+first shows the attempt succeeding without the guard, under the same setup: a refusal
 proves nothing if the attempt would have failed anyway.
 
 **When fixing a defect rather than writing a new guard, the order is the control.** Reproduce
@@ -157,8 +157,8 @@ Every wait in a test is bounded, so a control fails rather than hangs.
 trusted.** A quiet machine hides every dependence on timing. The agent starts the load
 itself and stops it by handle, and the handback gives the counts quiet and loaded.
 
-**A shared set-up that fails, fails once and keeps its cause.** Every test that needs it then
-fails at once with that cause, and none rebuilds it. A set-up rebuilt by each test turns one
+**A shared setup that fails, fails once and keeps its cause.** Every test that needs it then
+fails at once with that cause, and none rebuilds it. A setup rebuilt by each test turns one
 failure into many slow ones, none of them naming the cause.
 
 **A stand-in for a program another tool runs does toward that tool what the real program

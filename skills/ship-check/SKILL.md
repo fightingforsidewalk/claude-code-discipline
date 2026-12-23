@@ -42,16 +42,19 @@ the root of the claude-code-discipline package
 
 5. PROVE THE GUARDS, IN ORDER. Feed every refusal the input it should refuse and show the
    refusal in the handback; then run the happy path once more. A test that asserts a
-   refusal first shows the attempt succeeding without the guard, under the same set-up.
+   refusal first shows the attempt succeeding without the guard, under the same setup.
    When FIXING a defect:
    reproduce it against the unfixed code and show it, then fix, then show it refused.
    Verifying only after the fix cannot distinguish "the guard works" from "the defect was
    never there". If reproduction is impractical, say so and say what was checked instead.
    Applies to correctness and security claims, not to docs, copy or renames. A comment
    asserting a verification is itself a claim and carries who established it and how.
-   Tests: a new test that waits on anything is run once on a deliberately busy machine
-   before it is trusted, with load you start and stop by handle, and the handback gives the
-   counts quiet and loaded. A shared set-up that fails, fails once and keeps its cause; every
+   Tests: show that a change's own tests can fail. Revert or break the change, name the
+   checks that fail, then restore the file and compare it byte for byte, or run the control
+   in a scratch copy. A control with nothing failing has found a hole in the tests. Every
+   wait in a test is bounded, so a control fails rather than hangs. A new test that waits on
+   anything is run once on a deliberately busy machine before it is trusted, with load you
+   start and stop by handle, and the handback gives the counts quiet and loaded. A shared setup that fails, fails once and keeps its cause; every
    test that needs it then fails at once with that cause, and none rebuilds it. A stand-in
    for a program another tool runs reads what it is handed, writes what is expected and
    exits as the real one would; hand it a large input to see whether it is exposed.
