@@ -56,8 +56,8 @@ All four of those are the information you actually needed.
 
 The contract here came out of running one agent under a planning chat on a real product.
 Every line is there because something went wrong without it. The centerpiece is the
-**handback** — a fixed block whose last line is **Surprises**, numbered — and the
-rule that makes it work: **flag, don't silently decide.**
+**handback** — a fixed block every session ends with, whose numbered **Surprises** are the
+part that matters — and the rule that makes it work: **flag, don't silently decide.**
 
 ## What a handback looks like
 
